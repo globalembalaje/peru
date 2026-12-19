@@ -63,6 +63,16 @@
     return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.002 3.2C8.944 3.2 3.2 8.942 3.2 16c0 2.256.59 4.46 1.71 6.4L3.1 28.9l6.678-1.752A12.74 12.74 0 0 0 16.002 28.8c7.058 0 12.8-5.742 12.8-12.8s-5.742-12.8-12.8-12.8Zm0 23.434c-2.066 0-4.084-.554-5.84-1.6l-.418-.248-3.962 1.04 1.058-3.862-.272-.432a10.576 10.576 0 0 1-1.622-5.632c0-5.852 4.762-10.614 10.618-10.614 2.836 0 5.502 1.106 7.506 3.112a10.548 10.548 0 0 1 3.11 7.504c0 5.854-4.762 10.616-10.616 10.616Zm5.822-7.954c-.32-.16-1.888-.932-2.182-1.038-.292-.106-.506-.16-.718.16-.214.32-.826 1.038-1.012 1.252-.186.214-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.492.14-.652.144-.144.32-.372.478-.56.16-.186.214-.32.32-.532.106-.214.054-.4-.026-.56-.08-.16-.718-1.732-.984-2.372-.26-.624-.524-.54-.718-.55l-.612-.01c-.214 0-.56.08-.852.4-.292.32-1.118 1.092-1.118 2.664s1.144 3.09 1.304 3.304c.16.214 2.252 3.438 5.456 4.82.762.33 1.358.526 1.822.674.766.244 1.462.21 2.014.128.614-.092 1.888-.772 2.154-1.518.266-.746.266-1.384.186-1.518-.08-.132-.292-.212-.612-.372Z"/></svg>`;
   }
 
+  function getFacebookIconSvg(size) {
+    const s = size || 20;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z"/></svg>`;
+  }
+
+  function getTikTokIconSvg(size) {
+    const s = size || 20;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.87.14V9.4a6.33 6.33 0 0 0-.87-.06A6.34 6.34 0 0 0 3.13 15.68 6.34 6.34 0 0 0 15.81 15.68V8.73a8.16 8.16 0 0 0 4.77 1.52V6.81a4.85 4.85 0 0 1-.99-.12Z"/></svg>`;
+  }
+
   function showToast(message) {
     const el = document.getElementById("toastBanner");
     if (!el) return;
@@ -253,17 +263,25 @@
           </div>
 
           <div class="footer-col">
-            <h4>Atención Directa</h4>
+            <h4>Atención y Redes</h4>
             <ul>
               <li><strong>Ubicación:</strong> ${DATA.brand.region}</li>
               <li><strong>Entregas:</strong> Trujillo y envíos a todo el Perú</li>
-              <li>
-                <a href="${waHref}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;color:#86efac;font-weight:700;">
-                  ${getWhatsAppIconSvg(20)}
-                  WhatsApp: ${DATA.brand.phoneDisplay}
-                </a>
-              </li>
             </ul>
+            <div class="footer-socials" aria-label="Redes sociales de GLOBAL">
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="social-pill social-pill--wa" aria-label="WhatsApp GLOBAL">
+                ${getWhatsAppIconSvg(19)}
+                <span>${DATA.brand.phoneDisplay}</span>
+              </a>
+              <a href="${DATA.brand.facebookUrl}" target="_blank" rel="noopener noreferrer" class="social-pill social-pill--fb" aria-label="Facebook GLOBAL">
+                ${getFacebookIconSvg(18)}
+                <span>Facebook</span>
+              </a>
+              <a href="${DATA.brand.tiktokUrl}" target="_blank" rel="noopener noreferrer" class="social-pill social-pill--tt" aria-label="TikTok GLOBAL">
+                ${getTikTokIconSvg(18)}
+                <span>TikTok</span>
+              </a>
+            </div>
           </div>
         </div>
 

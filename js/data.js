@@ -15,6 +15,8 @@ window.GLOBAL_DATA = {
     phoneTel: "+51926292514",
     city: "Trujillo, Perú",
     region: "Trujillo, La Libertad — Perú",
+    facebookUrl: "https://www.facebook.com/global.per",
+    tiktokUrl: "https://www.tiktok.com/@global.peru7?lang=es",
   },
 
   categories: [
