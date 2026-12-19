@@ -72,10 +72,10 @@
         .join("");
     }
 
-    // 3 Destacados grandes
+    // 4 Destacados compactos
     const featuredGrid = document.getElementById("homeFeaturedGrid");
     if (featuredGrid) {
-      const homeIds = ["sf-20-4kg", "cinta-360m", "bond-atlas-caja"];
+      const homeIds = ["sf-20-4kg", "sf-20-negro-2kg", "cinta-360m", "bond-atlas-caja"];
       const featured = homeIds.map((id) => App.getProductById(id)).filter(Boolean);
       featuredGrid.innerHTML = featured.map((p) => App.renderProductCardHtml(p)).join("");
     }
@@ -349,7 +349,7 @@
       const related = DATA.products
         .filter((p) => p.id !== prod.id)
         .sort((a, b) => (b.category === prod.category ? 1 : 0) - (a.category === prod.category ? 1 : 0))
-        .slice(0, 3);
+        .slice(0, 4);
       relGrid.innerHTML = related.map((p) => App.renderProductCardHtml(p)).join("");
     }
   }
