@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#004C97" />
+    <meta
+      name="description"
+      content="Contacta a GLOBAL en Trujillo por WhatsApp al 926 292 514 para pedidos y cotizaciones."
+    />
+    <title>Contacto — GLOBAL Trujillo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="contacto">
+    <header id="siteHeader"></header>
+
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <nav class="breadcrumb" aria-label="Ruta de navegación">
+            <a href="index.html">Inicio</a>
+            <span>/</span>
+            <strong>Contacto</strong>
+          </nav>
+          <h1 class="page-hero__title">Haz tu pedido directo por WhatsApp</h1>
+          <p class="page-hero__sub">
+            Atendemos desde Trujillo con entregas coordinadas y envíos por agencia a todo el Perú.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--soft">
+        <div class="container">
+          <!-- 3 Canales Claros (Sin correo institucional) -->
+          <div class="channels-grid">
+            <a
+              href="https://wa.me/51926292514?text=Hola%20GLOBAL%20(Trujillo)%2C%20quisiera%20hacer%20un%20pedido."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-card channel-card--wa"
+            >
+              <small>
+                <svg width="18" height="18" viewBox="0 0 32 32" fill="#25D366" aria-hidden="true"><path d="M16.002 3.2C8.944 3.2 3.2 8.942 3.2 16c0 2.256.59 4.46 1.71 6.4L3.1 28.9l6.678-1.752A12.74 12.74 0 0 0 16.002 28.8c7.058 0 12.8-5.742 12.8-12.8s-5.742-12.8-12.8-12.8Zm0 23.434c-2.066 0-4.084-.554-5.84-1.6l-.418-.248-3.962 1.04 1.058-3.862-.272-.432a10.576 10.576 0 0 1-1.622-5.632c0-5.852 4.762-10.614 10.618-10.614 2.836 0 5.502 1.106 7.506 3.112a10.548 10.548 0 0 1 3.11 7.504c0 5.854-4.762 10.616-10.616 10.616Zm5.822-7.954c-.32-.16-1.888-.932-2.182-1.038-.292-.106-.506-.16-.718.16-.214.32-.826 1.038-1.012 1.252-.186.214-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.492.14-.652.144-.144.32-.372.478-.56.16-.186.214-.32.32-.532.106-.214.054-.4-.026-.56-.08-.16-.718-1.732-.984-2.372-.26-.624-.524-.54-.718-.55l-.612-.01c-.214 0-.56.08-.852.4-.292.32-1.118 1.092-1.118 2.664s1.144 3.09 1.304 3.304c.16.214 2.252 3.438 5.456 4.82.762.33 1.358.526 1.822.674.766.244 1.462.21 2.014.128.614-.092 1.888-.772 2.154-1.518.266-.746.266-1.384.186-1.518-.08-.132-.292-.212-.612-.372Z"/></svg>
+                WhatsApp Directo
+              </small>
+              <strong>926 292 514</strong>
+              <span>Haz clic aquí para escribirnos ahora</span>
+            </a>
+
+            <div class="channel-card">
+              <small>Ubicación y Envíos</small>
+              <strong>Trujillo, La Libertad</strong>
+              <span>Entregas locales y agencias a provincia</span>
+            </div>
+
+            <div class="channel-card">
+              <small>Horario de Atención</small>
+              <strong>Lun a Vie: 8:00 – 18:30</strong>
+              <span>Sábados: 8:30 a.m. – 1:30 p.m.</span>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <div>
+              <span class="eyebrow">Cobertura de Entregas</span>
+              <h2 class="section-title">Coordinación rápida sin trámites</h2>
+              <p class="section-subtitle" style="margin-bottom: 24px;">
+                Confirma tu pedido por WhatsApp al <strong>926 292 514</strong> y acordamos la
+                entrega en Trujillo o envío a tu ciudad.
+              </p>
+              <div id="contactCoverageList" style="display:flex;flex-direction:column;gap:20px;"></div>
+            </div>
+
+            <div class="contact-card">
+              <span class="eyebrow">Arma tu mensaje</span>
+              <h3 class="contact-card__title">Envíanos tu consulta al WhatsApp</h3>
+              <p class="contact-card__sub">
+                Completa los datos y preparamos tu mensaje ordenado para enviarlo en 1 clic.
+              </p>
+
+              <form id="contactForm" class="contact-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cName">Nombre completo *</label>
+                    <input type="text" id="cName" required placeholder="Ej. Carlos Mendoza" />
+                  </div>
+                  <div class="form-group">
+                    <label for="cCompany">Empresa / Negocio (opcional)</label>
+                    <input type="text" id="cCompany" placeholder="Ej. Distribuidora Norte" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cPhone">Tu número de teléfono *</label>
+                    <input type="tel" id="cPhone" required placeholder="999 123 456" />
+                  </div>
+                  <div class="form-group">
+                    <label for="cDelivery">Modalidad de entrega</label>
+                    <select id="cDelivery">
+                      <option value="Entrega coordinada en Trujillo">Entrega en Trujillo</option>
+                      <option value="Recojo previa coordinación en Trujillo">Recojo previa coordinación</option>
+                      <option value="Envío a provincia por agencia">Envío a provincia por agencia</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="cMessage">¿Qué productos y cantidades necesitas? *</label>
+                  <textarea
+                    id="cMessage"
+                    rows="4"
+                    required
+                    placeholder="Ej. Necesito 3 rollos de Stretch Film 20&quot; 4 Kg, 5 cintas de 360 metros y 1 caja de Papel Bond ATLAS..."
+                  ></textarea>
+                </div>
+
+                <button type="submit" class="btn btn--whatsapp btn--lg btn--full">
+                  <svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.002 3.2C8.944 3.2 3.2 8.942 3.2 16c0 2.256.59 4.46 1.71 6.4L3.1 28.9l6.678-1.752A12.74 12.74 0 0 0 16.002 28.8c7.058 0 12.8-5.742 12.8-12.8s-5.742-12.8-12.8-12.8Zm0 23.434c-2.066 0-4.084-.554-5.84-1.6l-.418-.248-3.962 1.04 1.058-3.862-.272-.432a10.576 10.576 0 0 1-1.622-5.632c0-5.852 4.762-10.614 10.618-10.614 2.836 0 5.502 1.106 7.506 3.112a10.548 10.548 0 0 1 3.11 7.504c0 5.854-4.762 10.616-10.616 10.616Zm5.822-7.954c-.32-.16-1.888-.932-2.182-1.038-.292-.106-.506-.16-.718.16-.214.32-.826 1.038-1.012 1.252-.186.214-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.492.14-.652.144-.144.32-.372.478-.56.16-.186.214-.32.32-.532.106-.214.054-.4-.026-.56-.08-.16-.718-1.732-.984-2.372-.26-.624-.524-.54-.718-.55l-.612-.01c-.214 0-.56.08-.852.4-.292.32-1.118 1.092-1.118 2.664s1.144 3.09 1.304 3.304c.16.214 2.252 3.438 5.456 4.82.762.33 1.358.526 1.822.674.766.244 1.462.21 2.014.128.614-.092 1.888-.772 2.154-1.518.266-.746.266-1.384.186-1.518-.08-.132-.292-.212-.612-.372Z"/></svg>
+                  Preparar pedido para WhatsApp
+                </button>
+              </form>
+
+              <div id="contactSuccess" class="contact-success" hidden>
+                <h4>¡Listo para enviar!</h4>
+                <p id="contactSuccessText"></p>
+                <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                  <a id="contactWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp">
+                    Enviar al WhatsApp 926 292 514
+                  </a>
+                  <button type="button" id="resetContactBtn" class="btn btn--soft">Nueva consulta</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="siteFooter"></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>
