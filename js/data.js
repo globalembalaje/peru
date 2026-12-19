@@ -29,7 +29,7 @@ window.GLOBAL_DATA = {
     {
       id: "Cintas de Embalaje",
       title: "Cintas de Embalaje",
-      tagline: "Rollos de 90 m, 180 m y 360 m de alto agarre",
+      tagline: "Cintas de 90 m, 180 m y 360 m y Cinta Frágil de 90 m",
       imageUrl: "images/products/cinta-embalaje-real.jpg",
     },
     {
@@ -301,6 +301,28 @@ window.GLOBAL_DATA = {
         "Fácil corte y adherencia inmediata",
         "Ideal para uso cotidiano en oficina y comercio",
       ],
+    },
+    {
+      id: "cinta-fragil-90m",
+      sku: "CF-90M",
+      name: "Cinta Frágil 90 metros",
+      specs: "Largo: 90 metros · Impresa Roja/Blanca",
+      category: "Cintas de Embalaje",
+      unit: "rollo",
+      price: 4.0,
+      imageUrl: "images/products/cinta-fragil.jpg",
+      tamano: "90 metros",
+      peso: "—",
+      color: "Blanca con texto FRÁGIL rojo",
+      description:
+        'Cinta de advertencia impresa "FRÁGIL" de 90 metros en tinta roja de alta visibilidad sobre fondo blanco. Sella y señaliza mercadería delicada en un solo paso.',
+      highlights: [
+        "Largo de 90 metros de alto agarre",
+        "Impresión roja nítida de máxima visibilidad",
+        "Reduce incidencias en envíos por agencia y courier",
+      ],
+      featured: true,
+      badge: "Señalización",
     },
 
     // ================= PAPEL BOND =================
