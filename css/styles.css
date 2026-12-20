@@ -866,6 +866,39 @@ img {
   justify-content: center;
 }
 
+.product-card__media-link {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-quick-btn {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--brand-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 35, 74, 0.1);
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.product-quick-btn:hover {
+  background: var(--brand-primary);
+  color: var(--white);
+  transform: scale(1.06);
+}
+
 .product-card__media img {
   width: 100%;
   height: 100%;
@@ -2133,6 +2166,348 @@ img {
   box-shadow: var(--shadow-lg);
 }
 
+body.has-modal-open {
+  overflow: hidden;
+}
+
+/* ================= FLY-TO-CART & REBOTE DE CARRITO ================= */
+.flying-product-clone {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 14px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 4px;
+  border: 2px solid var(--brand-primary);
+  box-shadow: 0 14px 32px rgba(0, 35, 74, 0.28);
+  will-change: transform, opacity;
+}
+
+@keyframes cartBounce {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.24);
+  }
+  55% {
+    transform: scale(0.92);
+  }
+  78% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.btn-cart.is-bouncing,
+.mobile-nav__cart-fab.is-bouncing {
+  animation: cartBounce 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ================= CONFIRMACIÓN DE PEDIDO EN CARRITO (.cart-order-sent) ================= */
+.cart-order-sent {
+  padding: 16px 4px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: fadeUpSoft 0.28s ease;
+}
+
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cart-order-sent__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px rgba(22, 163, 74, 0.32);
+  animation: cartBounce 0.55s ease;
+}
+
+.cart-order-sent h3 {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--ink-950);
+  margin: 0;
+}
+
+.cart-order-sent__lead {
+  font-size: 14px;
+  color: var(--ink-600);
+  line-height: 1.45;
+  max-width: 340px;
+}
+
+.cart-order-sent__summary {
+  width: 100%;
+  background: var(--brand-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  text-align: left;
+}
+
+.cart-order-sent__summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--brand-primary);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.cart-order-sent__customer {
+  font-size: 13px;
+  color: var(--ink-700);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+  line-height: 1.45;
+}
+
+.cart-order-sent__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cart-order-sent__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-900);
+  line-height: 1.35;
+}
+
+.cart-order-sent__row strong:last-child {
+  white-space: nowrap;
+  color: var(--brand-deeper);
+}
+
+.cart-order-sent__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px solid var(--border);
+  font-size: 14px;
+  font-weight: 800;
+  color: #000000;
+}
+
+.cart-order-sent__total strong {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 21px;
+  font-weight: 900;
+  color: #000000;
+}
+
+.cart-order-sent__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ================= MODAL VISTA RÁPIDA / BOTTOM SHEET ================= */
+.app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(2, 6, 23, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.app-modal-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 22px;
+  padding: 18px 20px 22px;
+  box-shadow: var(--shadow-lg);
+  animation: fadeUpSoft 0.22s ease;
+}
+
+.app-modal-handle {
+  display: none;
+  width: 44px;
+  height: 5px;
+  min-height: 5px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 0 auto 12px;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.qv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.qv-cat {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.qv-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--brand-bg);
+  color: var(--ink-700);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qv-body {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.qv-media {
+  height: 170px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qv-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.qv-info h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink-950);
+  line-height: 1.2;
+}
+
+.qv-specs {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  margin-top: 5px;
+}
+
+.qv-desc {
+  font-size: 13.5px;
+  color: var(--ink-600);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.qv-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.qv-price-row strong {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--brand-deeper);
+}
+
+.qv-price-row span {
+  font-size: 14px;
+  color: var(--ink-500);
+  font-weight: 600;
+}
+
+.qv-buy-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.qv-qty-val {
+  min-width: 30px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.qv-detail-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.qv-detail-link:hover {
+  text-decoration: underline;
+}
+
+/* ================= BARRA INFERIOR MÓVIL ESTILO APP (5 PESTAÑAS) ================= */
+.mobile-bottom-nav {
+  display: none;
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width: 1120px) {
   .nav-links,
@@ -2149,7 +2524,14 @@ img {
   .catalog-layout,
   .product-detail-grid,
   .contact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-layout > *,
+  .hero-dark__grid > *,
+  .quick-price-grid > *,
+  .product-detail-grid > * {
+    min-width: 0;
   }
 
   .catalog-sidebar {
@@ -2167,10 +2549,425 @@ img {
 }
 
 @media (max-width: 768px) {
-  .trust-strip__grid,
-  .cat-showcase-grid,
+  body {
+    font-size: 15px;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 1. Cabecera compacta estilo App */
+  .site-header {
+    padding: 0;
+  }
+
+  .navbar__inner {
+    height: 60px;
+    padding-top: 0;
+    padding-bottom: 0;
+    gap: 10px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .brand__icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .brand__name {
+    font-size: 19px;
+  }
+
+  .brand__sub {
+    font-size: 10.5px;
+    max-width: 175px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* La barra inferior controla la navegación y el carrito; arriba dejamos WhatsApp directo */
+  .btn-menu-mobile,
+  .mobile-menu,
+  #openCartBtn,
+  .whatsapp-fab {
+    display: none !important;
+  }
+
+  .nav-wa-pill {
+    display: inline-flex !important;
+    padding: 7px 12px;
+    font-size: 13px;
+    border-radius: 999px;
+    gap: 6px;
+  }
+
+  /* 2. Barra inferior fija de 5 pestañas con botón central de carrito elevado */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 26px rgba(0, 35, 74, 0.1);
+    padding: 6px 4px calc(7px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--ink-500);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 2px 2px;
+    border-radius: 10px;
+    transition: color 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    transition: background-color 0.16s ease;
+  }
+
+  .mobile-nav__item.is-active {
+    color: var(--brand-primary);
+  }
+
+  .mobile-nav__item.is-active .mobile-nav__icon {
+    background: var(--brand-surface);
+  }
+
+  .mobile-nav__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+  }
+
+  .mobile-nav__cart-fab {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    margin-top: -26px;
+    border-radius: 50%;
+    border: 4px solid var(--white);
+    background: linear-gradient(135deg, var(--brand-deeper), var(--brand-primary) 55%, var(--brand-light));
+    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(0, 76, 151, 0.38);
+    transition: transform 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav__cart-fab:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-nav__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .mobile-nav__badge.is-empty {
+    background: #64748b;
+  }
+
+  .mobile-nav__center-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--brand-primary);
+    margin-top: 2px;
+  }
+
+  /* 3. Categorías deslizables horizontalmente */
+  .section {
+    padding: 24px 0 38px;
+  }
+
+  .catalog-layout {
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .catalog-layout > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .catalog-sidebar {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .catalog-sidebar h3,
+  .sidebar-wa-box {
+    display: none;
+  }
+
+  .sidebar-cats {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 2px 2px 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .sidebar-cats::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar-cat-btn {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    gap: 7px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+  }
+
+  .sidebar-cat-count {
+    font-size: 11.5px;
+    padding: 2px 7px;
+  }
+
+  .cat-showcase-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+
+  .cat-showcase-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-showcase-card {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .cat-showcase-card__img {
+    width: 100%;
+    height: 128px;
+  }
+
+  /* 4. Cuadrícula de productos en 2 columnas estilo App */
   .products-grid,
-  .catalog-products-grid,
+  .catalog-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .product-card {
+    border-radius: 16px;
+  }
+
+  .product-card__media {
+    height: 126px;
+    padding: 8px;
+  }
+
+  .product-quick-btn {
+    top: 7px;
+    left: 7px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .product-tags {
+    top: 7px;
+    right: 7px;
+    left: 38px;
+  }
+
+  .promo-tag {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  .product-card__body {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .product-cat {
+    font-size: 10px;
+  }
+
+  .product-title {
+    font-size: 13.5px;
+    line-height: 1.22;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-specs {
+    font-size: 11.5px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-card__footer {
+    padding-top: 8px;
+  }
+
+  .price-row {
+    gap: 4px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .price-main {
+    font-size: 17px;
+  }
+
+  .price-unit {
+    font-size: 11px;
+  }
+
+  .card-action-detail {
+    display: none;
+  }
+
+  .card-actions .btn--sm {
+    padding: 8px 8px;
+    font-size: 12.5px;
+    border-radius: 10px;
+  }
+
+  /* 5. Modales tipo Bottom Sheet */
+  .app-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .app-modal-sheet {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .app-modal-handle {
+    display: block !important;
+  }
+
+  .qv-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .qv-media {
+    height: 150px;
+  }
+
+  .qv-info h3 {
+    font-size: 18px;
+  }
+
+  /* 6. Carrito a pantalla completa */
+  .drawer-backdrop {
+    z-index: 90;
+  }
+
+  .drawer-panel {
+    max-width: 100%;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .drawer-head {
+    padding: 14px 16px;
+  }
+
+  .drawer-body {
+    padding: 12px 14px;
+  }
+
+  .drawer-footer {
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast {
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 28px);
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+
+  /* Resto de secciones responsive */
+  .trust-strip__grid,
   .pillars-grid,
   .mv-grid,
   .coverage-grid,
@@ -2184,24 +2981,42 @@ img {
     grid-template-columns: 1fr;
   }
 
-  .btn-cart__label,
-  .cart-total-inline {
-    display: none;
+  .catalog-top-bar {
+    gap: 10px;
+    margin-bottom: 14px;
   }
 
-  .cat-showcase-card {
-    flex-direction: column-reverse;
-    align-items: flex-start;
+  .search-box {
+    min-width: 100%;
   }
 
-  .cat-showcase-card__img {
+  .search-box input,
+  .sort-box select {
+    padding-top: 11px;
+    padding-bottom: 11px;
+    font-size: 14.5px;
+  }
+
+  .sort-box,
+  .sort-box select {
     width: 100%;
-    height: 150px;
+  }
+
+  .page-hero {
+    padding: 28px 0 24px;
+  }
+
+  .page-hero__title {
+    font-size: 28px;
+  }
+
+  .page-hero__sub {
+    font-size: 15px;
   }
 
   /* Ajuste exacto de las tablas de precios en celular */
   .container {
-    padding: 0 16px;
+    padding: 0 14px;
   }
 
   .price-board__head {

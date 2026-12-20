@@ -318,8 +318,11 @@
         return;
       }
       if (e.target.id === "detailAddBtn") {
-        App.addToQuote(prod.id, quantity);
-        App.openDrawer();
+        const galleryImg = detailMount.querySelector(".product-gallery-card img");
+        App.addToQuote(prod.id, quantity, galleryImg || e.target);
+        setTimeout(() => {
+          App.openDrawer();
+        }, 520);
       }
     });
 

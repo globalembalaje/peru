@@ -15,6 +15,9 @@
     quote: loadQuote(),
     customerName: savedCustomer.name,
     customerRuc: savedCustomer.ruc,
+    lastCompletedOrder: null,
+    quickViewProductId: null,
+    quickViewQty: 1,
     toastTimer: null,
   };
 
@@ -113,10 +116,15 @@
 
     return `
       <article class="product-card">
-        <a href="${detailHref}" class="product-card__media" aria-label="Ver ${escapeHtml(p.name)}">
+        <div class="product-card__media">
+          <button type="button" class="product-quick-btn" data-quick-view="${p.id}" aria-label="Vista rápida de ${escapeHtml(p.name)}" title="Vista rápida">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
           ${badgeHtml}
-          <img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" loading="lazy" />
-        </a>
+          <a href="${detailHref}" class="product-card__media-link" aria-label="Ver ${escapeHtml(p.name)}">
+            <img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" loading="lazy" />
+          </a>
+        </div>
 
         <div class="product-card__body">
           <div>
@@ -134,7 +142,7 @@
               <button type="button" class="btn btn--primary btn--sm btn--flex" data-quick-add="${p.id}">
                 + Cotizar
               </button>
-              <a href="${detailHref}" class="btn btn--soft btn--sm">
+              <a href="${detailHref}" class="btn btn--soft btn--sm card-action-detail">
                 Ver detalle
               </a>
             </div>
@@ -325,6 +333,13 @@
           <div id="drawerBody" class="drawer-body"></div>
           <div id="drawerFooter" class="drawer-footer" hidden></div>
         </aside>
+      </div>
+
+      <div id="quickViewBackdrop" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Vista rápida de producto">
+        <div class="app-modal-sheet" id="quickViewSheet">
+          <div class="app-modal-handle" aria-hidden="true"></div>
+          <div id="quickViewContent"></div>
+        </div>
       </div>
 
       <a
@@ -716,19 +731,181 @@
     showToast("Documento descargado listo para adjuntar en WhatsApp");
   }
 
+  function syncMobileNav() {
+    if (window.GlobalMobileNav && typeof window.GlobalMobileNav.updateBadge === "function") {
+      const t = computeQuoteTotals();
+      window.GlobalMobileNav.updateBadge(t.totalUnits);
+    }
+  }
+
+  function bounceCartButton() {
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile && window.GlobalMobileNav && typeof window.GlobalMobileNav.bounce === "function") {
+      window.GlobalMobileNav.bounce();
+    }
+
+    const desktopCartBtn = document.getElementById("openCartBtn");
+    if (desktopCartBtn) {
+      desktopCartBtn.classList.remove("is-bouncing");
+      void desktopCartBtn.offsetWidth;
+      desktopCartBtn.classList.add("is-bouncing");
+      setTimeout(() => {
+        desktopCartBtn.classList.remove("is-bouncing");
+      }, 520);
+    }
+  }
+
+  function animateFlyToCart(sourceEl, fallbackImageUrl) {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      bounceCartButton();
+      return;
+    }
+
+    // Detectar imagen de origen desde la tarjeta, galería, modal o botón
+    let imgEl = null;
+    if (sourceEl) {
+      if (sourceEl.tagName === "IMG") {
+        imgEl = sourceEl;
+      } else {
+        const card = sourceEl.closest(".product-card, .app-modal-sheet, .product-detail-grid");
+        if (card) {
+          imgEl = card.querySelector("img");
+        }
+      }
+    }
+
+    const imgSrc = (imgEl && (imgEl.currentSrc || imgEl.src)) || fallbackImageUrl;
+    if (!imgSrc) {
+      bounceCartButton();
+      return;
+    }
+
+    // Destino: botón central de la barra inferior en móvil (<= 768px) o botón de carrito en cabecera
+    const mobileTarget =
+      window.innerWidth <= 768 &&
+      window.GlobalMobileNav &&
+      typeof window.GlobalMobileNav.getCartTarget === "function"
+        ? window.GlobalMobileNav.getCartTarget()
+        : null;
+    const targetEl = mobileTarget || document.getElementById("openCartBtn");
+    if (!targetEl) {
+      bounceCartButton();
+      return;
+    }
+
+    const originNode = imgEl || sourceEl;
+    const originRect = originNode.getBoundingClientRect();
+    const targetRect = targetEl.getBoundingClientRect();
+
+    if (originRect.width === 0 && originRect.height === 0) {
+      bounceCartButton();
+      return;
+    }
+
+    const startSize = Math.min(Math.max(originRect.width * 0.65, 56), 92);
+    const startX = originRect.left + originRect.width / 2 - startSize / 2;
+    const startY = originRect.top + originRect.height / 2 - startSize / 2;
+    const endX = targetRect.left + targetRect.width / 2 - startSize / 2;
+    const endY = targetRect.top + targetRect.height / 2 - startSize / 2;
+
+    // Punto de control para un arco parabólico elegante
+    const ctrlX = (startX + endX) / 2;
+    const ctrlY = Math.min(startY, endY) - Math.max(70, Math.min(130, Math.abs(endY - startY) * 0.35));
+
+    const clone = document.createElement("img");
+    clone.src = imgSrc;
+    clone.alt = "";
+    clone.className = "flying-product-clone";
+    clone.style.width = `${startSize}px`;
+    clone.style.height = `${startSize}px`;
+    clone.style.left = "0px";
+    clone.style.top = "0px";
+    clone.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1)`;
+    document.body.appendChild(clone);
+
+    const duration = 560;
+    const startTime = performance.now();
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const rawT = Math.min(1, elapsed / duration);
+      // Ease out cubic suave
+      const t = 1 - Math.pow(1 - rawT, 3);
+      const inv = 1 - t;
+
+      const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
+      const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
+      const scale = 1 - 0.76 * t;
+      const rotate = -14 * t;
+      const opacity = rawT > 0.82 ? Math.max(0, 1 - (rawT - 0.82) / 0.18) : 1;
+
+      clone.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale}) rotate(${rotate}deg)`;
+      clone.style.opacity = String(opacity);
+
+      if (rawT < 1) {
+        requestAnimationFrame(step);
+      } else {
+        clone.remove();
+        bounceCartButton();
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
   function renderCartSummary() {
     const t = computeQuoteTotals();
     const countEl = document.getElementById("navCartCount");
     const totalEl = document.getElementById("navCartTotal");
-    if (!countEl || !totalEl) return;
-    countEl.textContent = String(t.totalUnits);
-    countEl.classList.toggle("is-empty", t.totalUnits === 0);
-    if (t.totalUnits > 0) {
-      totalEl.textContent = formatCurrency(t.grandTotal);
-      totalEl.hidden = false;
-    } else {
-      totalEl.hidden = true;
+    if (countEl && totalEl) {
+      countEl.textContent = String(t.totalUnits);
+      countEl.classList.toggle("is-empty", t.totalUnits === 0);
+      if (t.totalUnits > 0) {
+        totalEl.textContent = formatCurrency(t.grandTotal);
+        totalEl.hidden = false;
+      } else {
+        totalEl.hidden = true;
+      }
     }
+    syncMobileNav();
+  }
+
+  function completeWhatsAppOrder() {
+    if (state.quote.length === 0) return;
+    saveCustomer();
+    const t = computeQuoteTotals();
+    const summaryText = buildQuoteSummaryText();
+    const waHref = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(summaryText)}`;
+
+    state.lastCompletedOrder = {
+      items: state.quote.map((entry) => {
+        const p = getProductById(entry.productId);
+        return {
+          name: p.name,
+          unit: p.unit,
+          quantity: entry.quantity,
+          price: p.price,
+          subtotal: p.price * entry.quantity,
+        };
+      }),
+      totalUnits: t.totalUnits,
+      grandTotal: t.grandTotal,
+      customerName: state.customerName.trim(),
+      customerRuc: state.customerRuc.trim(),
+      whatsappUrl: waHref,
+      time: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }),
+    };
+
+    // Abrir WhatsApp en nueva pestaña/app
+    window.open(waHref, "_blank", "noopener,noreferrer");
+
+    // Vaciar el carrito automáticamente y mostrar confirmación dentro del carrito
+    state.quote = [];
+    saveQuote();
+    renderCartSummary();
+    renderDrawer();
   }
 
   function renderDrawer() {
@@ -737,6 +914,76 @@
     const bodyEl = document.getElementById("drawerBody");
     const footEl = document.getElementById("drawerFooter");
     if (!subEl) return;
+
+    // Vista de confirmación tras enviar el pedido por WhatsApp
+    if (state.quote.length === 0 && state.lastCompletedOrder) {
+      const order = state.lastCompletedOrder;
+      subEl.textContent = `Pedido enviado · ${order.time}`;
+      footEl.hidden = true;
+
+      const customerHtml =
+        order.customerName || order.customerRuc
+          ? `<div class="cart-order-sent__customer">
+               ${order.customerName ? `<div><strong>Cliente:</strong> ${escapeHtml(order.customerName)}</div>` : ""}
+               ${order.customerRuc ? `<div><strong>Empresa / RUC:</strong> ${escapeHtml(order.customerRuc)}</div>` : ""}
+             </div>`
+          : "";
+
+      const summaryRowsHtml = order.items
+        .map(
+          (item) => `
+          <div class="cart-order-sent__row">
+            <span><strong>${item.quantity} ×</strong> ${escapeHtml(item.name)}</span>
+            <strong>${formatCurrency(item.subtotal)}</strong>
+          </div>`
+        )
+        .join("");
+
+      bodyEl.innerHTML = `
+        <div class="cart-order-sent">
+          <div class="cart-order-sent__icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <h3>¡Pedido listo en WhatsApp!</h3>
+          <p class="cart-order-sent__lead">
+            Abrimos WhatsApp con tu detalle listo para enviar y vaciamos tu carrito automáticamente.
+          </p>
+
+          <div class="cart-order-sent__summary">
+            <div class="cart-order-sent__summary-head">
+              <span>Resumen del pedido</span>
+              <span>${order.totalUnits} ${order.totalUnits === 1 ? "artículo" : "artículos"}</span>
+            </div>
+            ${customerHtml}
+            <div class="cart-order-sent__items">
+              ${summaryRowsHtml}
+            </div>
+            <div class="cart-order-sent__total">
+              <span>TOTAL</span>
+              <strong>${formatCurrency(order.grandTotal)}</strong>
+            </div>
+          </div>
+
+          <div class="cart-order-sent__actions">
+            <a
+              href="${order.whatsappUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="reopenWhatsAppBtn"
+              class="btn btn--whatsapp btn--full"
+            >
+              ${getWhatsAppIconSvg(20)}
+              Abrir WhatsApp nuevamente
+            </a>
+            <button type="button" id="newOrderBtn" class="btn btn--soft btn--full">
+              Hacer un nuevo pedido
+            </button>
+          </div>
+        </div>`;
+      return;
+    }
 
     subEl.textContent = `${state.quote.length} ${state.quote.length === 1 ? "producto" : "productos"} · ${t.totalUnits} u.`;
 
@@ -786,7 +1033,6 @@
 
     bodyEl.innerHTML = itemsHtml;
 
-    const waHref = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(buildQuoteSummaryText())}`;
     footEl.hidden = false;
     footEl.innerHTML = `
       <div class="drawer-customer">
@@ -799,10 +1045,10 @@
       <div class="totals-list">
         <div class="totals-row totals-row--grand"><span>Total (${t.totalUnits} u.)</span><strong>${formatCurrency(t.grandTotal)}</strong></div>
       </div>
-      <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--full btn--sm">
+      <button type="button" id="sendWhatsAppOrderBtn" class="btn btn--whatsapp btn--full btn--sm">
         ${getWhatsAppIconSvg(19)}
         Enviar pedido por WhatsApp
-      </a>
+      </button>
       <div class="drawer-secondary-actions">
         <button type="button" id="printQuoteBtn" class="btn btn--soft btn--sm">Imprimir / PDF</button>
         <button type="button" id="downloadQuoteBtn" class="btn btn--soft btn--sm">Descargar doc.</button>
@@ -813,9 +1059,74 @@
       </div>`;
   }
 
-  function addToQuote(productId, quantity) {
+  // ================= MODAL BOTTOM SHEET (VISTA RÁPIDA) =================
+  function renderQuickView() {
+    const mount = document.getElementById("quickViewContent");
+    if (!mount || !state.quickViewProductId) return;
+    const p = getProductById(state.quickViewProductId);
+    if (!p) return;
+
+    const qty = Math.max(1, state.quickViewQty);
+    const total = p.price * qty;
+    const detailHref = `producto.html?id=${encodeURIComponent(p.id)}`;
+
+    mount.innerHTML = `
+      <div class="qv-header">
+        <span class="qv-cat">${escapeHtml(p.category)}</span>
+        <button type="button" id="closeQuickViewBtn" class="qv-close" aria-label="Cerrar vista rápida">✕</button>
+      </div>
+      <div class="qv-body">
+        <div class="qv-media">
+          <img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" id="qvProductImg" />
+        </div>
+        <div class="qv-info">
+          <h3>${escapeHtml(p.name)}</h3>
+          <p class="qv-specs">${escapeHtml(p.specs)}</p>
+          <p class="qv-desc">${escapeHtml(p.description)}</p>
+          <div class="qv-price-row">
+            <strong>${formatCurrency(p.price)}</strong>
+            <span>/ ${escapeHtml(p.unit)}</span>
+          </div>
+          <div class="qv-buy-row">
+            <div class="stepper">
+              <button type="button" id="qvDecBtn" aria-label="Disminuir">−</button>
+              <span class="qv-qty-val">${qty}</span>
+              <button type="button" id="qvIncBtn" aria-label="Aumentar">+</button>
+            </div>
+            <button type="button" id="qvAddBtn" class="btn btn--primary btn--flex">
+              + Agregar · ${formatCurrency(total)}
+            </button>
+          </div>
+          <a href="${detailHref}" class="qv-detail-link">Ver ficha técnica completa →</a>
+        </div>
+      </div>`;
+  }
+
+  function openQuickView(productId) {
+    const p = getProductById(productId);
+    if (!p) return;
+    state.quickViewProductId = p.id;
+    state.quickViewQty = 1;
+    renderQuickView();
+    const backdrop = document.getElementById("quickViewBackdrop");
+    if (backdrop) {
+      backdrop.hidden = false;
+      document.body.classList.add("has-modal-open");
+    }
+  }
+
+  function closeQuickView() {
+    const backdrop = document.getElementById("quickViewBackdrop");
+    if (backdrop) backdrop.hidden = true;
+    document.body.classList.remove("has-modal-open");
+  }
+
+  function addToQuote(productId, quantity, sourceEl) {
     const prod = getProductById(productId);
     if (!prod) return;
+    // Si había una confirmación de pedido anterior, limpiar al comenzar nuevo pedido
+    state.lastCompletedOrder = null;
+
     const existing = state.quote.find((i) => i.productId === prod.id);
     if (existing) {
       existing.quantity += quantity;
@@ -825,6 +1136,13 @@
     saveQuote();
     renderCartSummary();
     renderDrawer();
+
+    if (sourceEl) {
+      animateFlyToCart(sourceEl, prod.imageUrl);
+    } else {
+      bounceCartButton();
+    }
+
     showToast(`Agregado: ${prod.name} (x${quantity})`);
   }
 
@@ -843,12 +1161,16 @@
   function openDrawer() {
     renderDrawer();
     const el = document.getElementById("quoteDrawerBackdrop");
-    if (el) el.hidden = false;
+    if (el) {
+      el.hidden = false;
+      document.body.classList.add("has-modal-open");
+    }
   }
 
   function closeDrawer() {
     const el = document.getElementById("quoteDrawerBackdrop");
     if (el) el.hidden = true;
+    document.body.classList.remove("has-modal-open");
   }
 
   function bindGlobalEvents() {
@@ -870,14 +1192,48 @@
     document.addEventListener("click", (e) => {
       const addBtn = e.target.closest("[data-quick-add]");
       if (addBtn) {
-        addToQuote(addBtn.dataset.quickAdd, 1);
+        addToQuote(addBtn.dataset.quickAdd, 1, addBtn);
         const orig = addBtn.textContent;
         addBtn.textContent = "✓ Agregado";
         setTimeout(() => {
           addBtn.textContent = orig;
         }, 900);
+        return;
+      }
+
+      const qvBtn = e.target.closest("[data-quick-view]");
+      if (qvBtn) {
+        e.preventDefault();
+        openQuickView(qvBtn.dataset.quickView);
       }
     });
+
+    const quickViewBackdrop = document.getElementById("quickViewBackdrop");
+    if (quickViewBackdrop) {
+      quickViewBackdrop.addEventListener("click", (e) => {
+        if (e.target === quickViewBackdrop || e.target.id === "closeQuickViewBtn") {
+          closeQuickView();
+          return;
+        }
+        if (e.target.id === "qvDecBtn") {
+          state.quickViewQty = Math.max(1, state.quickViewQty - 1);
+          renderQuickView();
+          return;
+        }
+        if (e.target.id === "qvIncBtn") {
+          state.quickViewQty += 1;
+          renderQuickView();
+          return;
+        }
+        if (e.target.id === "qvAddBtn" && state.quickViewProductId) {
+          const img = document.getElementById("qvProductImg");
+          const pid = state.quickViewProductId;
+          const qty = state.quickViewQty;
+          addToQuote(pid, qty, img);
+          closeQuickView();
+        }
+      });
+    }
 
     const drawerBackdrop = document.getElementById("quoteDrawerBackdrop");
     if (drawerBackdrop) {
@@ -903,6 +1259,16 @@
           if (cur) updateQuoteQuantity(cur.productId, cur.quantity + 1);
           return;
         }
+        if (e.target.closest("#sendWhatsAppOrderBtn")) {
+          completeWhatsAppOrder();
+          return;
+        }
+        if (e.target.id === "newOrderBtn") {
+          state.lastCompletedOrder = null;
+          renderDrawer();
+          closeDrawer();
+          return;
+        }
         if (e.target.id === "copyQuoteBtn") {
           if (navigator.clipboard) {
             navigator.clipboard.writeText(buildQuoteSummaryText()).then(() => {
@@ -921,6 +1287,7 @@
         }
         if (e.target.id === "clearQuoteBtn") {
           state.quote = [];
+          state.lastCompletedOrder = null;
           saveQuote();
           renderCartSummary();
           renderDrawer();
@@ -941,7 +1308,10 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Escape") {
+        closeDrawer();
+        closeQuickView();
+      }
     });
   }
 
@@ -959,7 +1329,13 @@
     getWhatsAppIconSvg,
     renderProductCardHtml,
     addToQuote,
+    animateFlyToCart,
+    bounceCartButton,
+    openQuickView,
+    closeQuickView,
     openDrawer,
+    closeDrawer,
+    syncMobileNav,
     showToast,
   };
 })();
