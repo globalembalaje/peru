@@ -7,6 +7,7 @@
 window.GLOBAL_DATA = {
   brand: {
     name: "GLOBAL",
+    ruc: "10701926094",
     subtitle: "Embalaje, Cintas y Papelería",
     slogan: "Protegemos lo que más te importa.",
     currency: "S/",

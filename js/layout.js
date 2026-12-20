@@ -1,6 +1,6 @@
 /* ==========================================================================
-   GLOBAL — Shell Compartido Multi-Página (Rediseño Editorial, Tipografía Grande)
-   WhatsApp: 926 292 514 · Slogan: "Protegemos lo que más te importa."
+   GLOBAL — Shell Compartido Multi-Página
+   Slogan: "Protegemos lo que más te importa." · Trujillo, Perú
    ========================================================================== */
 
 (function () {
@@ -8,14 +8,35 @@
 
   const DATA = window.GLOBAL_DATA;
   const QUOTE_KEY = "global-web-html-quote-v2";
+  const CUSTOMER_KEY = "global-web-html-customer-v1";
 
+  const savedCustomer = loadCustomer();
   const state = {
     quote: loadQuote(),
-    customerName: "",
-    customerRuc: "",
-    includeIgv: false,
+    customerName: savedCustomer.name,
+    customerRuc: savedCustomer.ruc,
     toastTimer: null,
   };
+
+  function loadCustomer() {
+    try {
+      const raw = localStorage.getItem(CUSTOMER_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return { name: p.name || "", ruc: p.ruc || "" };
+      }
+    } catch (e) {}
+    return { name: "", ruc: "" };
+  }
+
+  function saveCustomer() {
+    try {
+      localStorage.setItem(
+        CUSTOMER_KEY,
+        JSON.stringify({ name: state.customerName, ruc: state.customerRuc })
+      );
+    } catch (e) {}
+  }
 
   function getProductById(id) {
     return DATA.products.find((p) => p.id === id || p.sku === id);
@@ -85,16 +106,15 @@
   }
 
   function renderProductCardHtml(p) {
-    const badgeHtml = p.badge ? `<span class="promo-tag">${escapeHtml(p.badge)}</span>` : "";
+    const badgeHtml = p.badge
+      ? `<div class="product-tags"><span class="promo-tag">${escapeHtml(p.badge)}</span></div>`
+      : "";
     const detailHref = `producto.html?id=${encodeURIComponent(p.id)}`;
 
     return `
       <article class="product-card">
         <a href="${detailHref}" class="product-card__media" aria-label="Ver ${escapeHtml(p.name)}">
-          <div class="product-tags">
-            <span class="sku-tag">${escapeHtml(p.sku)}</span>
-            ${badgeHtml}
-          </div>
+          ${badgeHtml}
           <img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" loading="lazy" />
         </a>
 
@@ -103,10 +123,6 @@
             <div class="product-cat">${escapeHtml(p.category)}</div>
             <h3 class="product-title"><a href="${detailHref}">${escapeHtml(p.name)}</a></h3>
             <p class="product-specs">${escapeHtml(p.specs)}</p>
-            <div class="stock-line">
-              <span class="stock-dot"></span>
-              Disponible en Trujillo
-            </div>
           </div>
 
           <div class="product-card__footer">
@@ -127,7 +143,7 @@
       </article>`;
   }
 
-  // ================= HEADER DE UNA SOLA FRANJA LIMPIA =================
+  // ================= HEADER =================
   function renderSharedHeader() {
     const mount = document.getElementById("siteHeader");
     if (!mount) return;
@@ -171,9 +187,9 @@
         <nav class="nav-links" aria-label="Navegación principal">${navHtml}</nav>
 
         <div class="nav-actions">
-          <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="nav-wa-pill">
+          <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="nav-wa-pill" aria-label="Escribir por WhatsApp">
             <span style="color:#16a34a;display:inline-flex;">${getWhatsAppIconSvg(20)}</span>
-            ${DATA.brand.phoneDisplay}
+            WhatsApp
           </a>
 
           <button type="button" id="openCartBtn" class="btn-cart" aria-label="Abrir mi cotización">
@@ -193,12 +209,12 @@
         ${navHtml}
         <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--full">
           ${getWhatsAppIconSvg(20)}
-          WhatsApp: ${DATA.brand.phoneDisplay}
+          Escribir por WhatsApp
         </a>
       </div>`;
   }
 
-  // ================= FOOTER LIMPIO (SIN CORREO INSTITUCIONAL) =================
+  // ================= FOOTER =================
   function renderSharedFooter() {
     const mount = document.getElementById("siteFooter");
     if (!mount) return;
@@ -271,7 +287,7 @@
             <div class="footer-socials" aria-label="Redes sociales de GLOBAL">
               <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="social-pill social-pill--wa" aria-label="WhatsApp GLOBAL">
                 ${getWhatsAppIconSvg(19)}
-                <span>${DATA.brand.phoneDisplay}</span>
+                <span>WhatsApp</span>
               </a>
               <a href="${DATA.brand.facebookUrl}" target="_blank" rel="noopener noreferrer" class="social-pill social-pill--fb" aria-label="Facebook GLOBAL">
                 ${getFacebookIconSvg(18)}
@@ -316,8 +332,8 @@
         target="_blank"
         rel="noopener noreferrer"
         class="whatsapp-fab"
-        aria-label="Escribir a GLOBAL por WhatsApp al ${DATA.brand.phoneDisplay}"
-        title="WhatsApp ${DATA.brand.phoneDisplay}"
+        aria-label="Escribir a GLOBAL por WhatsApp"
+        title="Escribir por WhatsApp"
       >
         ${getWhatsAppIconSvg(34)}
       </a>
@@ -327,71 +343,377 @@
     document.body.appendChild(wrapper);
   }
 
-  // ================= COTIZADOR COMPARTIDO =================
+  // ================= COTIZADOR (TOTAL DIRECTO, SIN IGV APARTE NI CÓDIGOS) =================
   function computeQuoteTotals() {
     let totalUnits = 0;
-    let subtotal = 0;
+    let grandTotal = 0;
     state.quote.forEach((entry) => {
       const p = getProductById(entry.productId);
       if (!p) return;
       totalUnits += entry.quantity;
-      subtotal += p.price * entry.quantity;
+      grandTotal += p.price * entry.quantity;
     });
-    const igvAmount = state.includeIgv ? subtotal * 0.18 : 0;
-    const grandTotal = subtotal + igvAmount;
-    return { totalUnits, subtotal, igvAmount, grandTotal };
+    return { totalUnits, grandTotal };
   }
 
   function buildQuoteSummaryText() {
     const t = computeQuoteTotals();
     const lines = [
-      `COTIZACIÓN — ${DATA.brand.name} (${DATA.brand.city})`,
+      `*COTIZACIÓN — ${DATA.brand.name}*`,
+      `RUC: ${DATA.brand.ruc}`,
+      `${DATA.brand.subtitle} · ${DATA.brand.city}`,
       state.customerName ? `Cliente: ${state.customerName}` : null,
       state.customerRuc ? `Empresa / RUC: ${state.customerRuc}` : null,
       "--------------------------------",
-      ...state.quote.map((entry) => {
+      ...state.quote.map((entry, idx) => {
         const p = getProductById(entry.productId);
-        return `• [${p.sku}] ${p.name} x ${entry.quantity} ${p.unit} (${formatCurrency(p.price)} c/u) = ${formatCurrency(p.price * entry.quantity)}`;
+        return `${idx + 1}. ${p.name} x ${entry.quantity} ${p.unit} (${formatCurrency(p.price)} c/u) = ${formatCurrency(p.price * entry.quantity)}`;
       }),
       "--------------------------------",
       `Artículos totales: ${t.totalUnits}`,
-      state.includeIgv ? `Subtotal: ${formatCurrency(t.subtotal)}` : null,
-      state.includeIgv ? `IGV (18%): ${formatCurrency(t.igvAmount)}` : null,
-      `TOTAL: ${formatCurrency(t.grandTotal)}`,
+      `*TOTAL: ${formatCurrency(t.grandTotal)}*`,
+      "",
+      `_${DATA.brand.slogan}_`,
     ];
-    return lines.filter(Boolean).join("\n");
+    return lines.filter((l) => l !== null).join("\n");
   }
 
-  function printProforma() {
+  function buildProformaDocumentHtml() {
     const t = computeQuoteTotals();
-    const win = window.open("", "_blank", "width=760,height=840");
-    if (!win) return;
+    const today = new Date().toLocaleDateString("es-PE", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+
     const rows = state.quote
-      .map((entry) => {
+      .map((entry, idx) => {
         const p = getProductById(entry.productId);
         return `
           <tr>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;font-family:monospace;">${escapeHtml(p.sku)}</td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(p.name)}</strong><br><small style="color:#64748b;">${escapeHtml(p.specs)}</small></td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${entry.quantity} ${escapeHtml(p.unit)}</td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatCurrency(p.price)}</td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${formatCurrency(p.price * entry.quantity)}</td>
+            <td style="text-align:center;color:#64748b;font-weight:700;">${idx + 1}</td>
+            <td>
+              <strong style="color:#0f172a;font-size:14px;">${escapeHtml(p.name)}</strong>
+              <div style="color:#64748b;font-size:12px;margin-top:2px;">${escapeHtml(p.specs)}</div>
+            </td>
+            <td style="text-align:center;">${escapeHtml(p.unit)}</td>
+            <td style="text-align:center;font-weight:700;">${entry.quantity}</td>
+            <td style="text-align:right;">${formatCurrency(p.price)}</td>
+            <td style="text-align:right;font-weight:800;color:#00234a;">${formatCurrency(p.price * entry.quantity)}</td>
           </tr>`;
       })
       .join("");
 
-    win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Proforma — ${DATA.brand.name}</title>
-      <style>body{font-family:Inter,Arial,sans-serif;color:#0f172a;padding:32px;font-size:15px}.h{display:flex;justify-content:space-between;border-bottom:3px solid #004C97;padding-bottom:14px;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:14px}th{background:#EEF5FC;color:#003570;text-align:left;padding:10px}</style>
-      </head><body>
-      <div class="h"><div><div style="font-size:30px;font-weight:900;color:#004C97">${DATA.brand.name}</div><div style="font-size:14px;color:#475569">${DATA.brand.slogan} · ${DATA.brand.city}</div></div>
-      <div style="text-align:right;font-size:13px;color:#475569"><strong>PROFORMA</strong><br>Fecha: ${new Date().toLocaleDateString("es-PE")}<br>WhatsApp: ${DATA.brand.phoneDisplay}</div></div>
-      ${state.customerName || state.customerRuc ? `<p><strong>Cliente:</strong> ${escapeHtml(state.customerName || "-")} &nbsp;|&nbsp; <strong>Empresa/RUC:</strong> ${escapeHtml(state.customerRuc || "-")}</p>` : ""}
-      <table><thead><tr><th>SKU</th><th>Producto</th><th style="text-align:center">Cant.</th><th style="text-align:right">P. Unit.</th><th style="text-align:right">Importe</th></tr></thead><tbody>${rows}</tbody></table>
-      <div style="margin-top:22px;margin-left:auto;max-width:300px;line-height:1.9">
-        ${state.includeIgv ? `<div style="display:flex;justify-content:space-between"><span>Subtotal:</span><strong>${formatCurrency(t.subtotal)}</strong></div><div style="display:flex;justify-content:space-between"><span>IGV (18%):</span><strong>${formatCurrency(t.igvAmount)}</strong></div>` : ""}
-        <div style="display:flex;justify-content:space-between;font-size:19px;border-top:2px solid #004C97;padding-top:8px;margin-top:8px;color:#003570"><span>TOTAL:</span><strong>${formatCurrency(t.grandTotal)}</strong></div>
-      </div><script>window.print();</script></body></html>`);
-    win.document.close();
+    return `<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>&nbsp;</title>
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 14mm 14mm;
+      }
+      .sheet {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1.5px solid #d8e4f2;
+        border-radius: 14px;
+        padding: 24px 26px;
+      }
+      .sheet-head {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 3px solid #004c97;
+      }
+      .brand-block {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+      }
+      .brand-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #00234a, #0a66c2);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .brand-name { font-size: 25px; font-weight: 900; color: #00234a; line-height: 1; letter-spacing: -0.02em; }
+      .brand-slogan { font-size: 13px; font-weight: 700; color: #004c97; margin-top: 3px; }
+      .brand-meta { font-size: 11.5px; color: #475569; margin-top: 5px; line-height: 1.45; }
+      .brand-socials {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 7px;
+      }
+      .bsocial {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #1e293b;
+        white-space: nowrap;
+      }
+      .bsocial--wa svg { color: #25d366; }
+      .bsocial--fb svg { color: #1877f2; }
+      .bsocial--tt svg { color: #0f172a; }
+      .ruc-box {
+        border: 2px solid #004c97;
+        border-radius: 12px;
+        padding: 12px 16px;
+        text-align: center;
+        min-width: 195px;
+        flex-shrink: 0;
+        background: #f6faff;
+      }
+      .ruc-box__ruc { font-size: 13.5px; font-weight: 800; color: #00234a; white-space: nowrap; }
+      .ruc-box__title {
+        background: #004c97;
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        padding: 5px 10px;
+        border-radius: 7px;
+        margin-top: 7px;
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 18px 0;
+        background: #f8fbff;
+        border: 1px solid #d8e4f2;
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 12.5px;
+      }
+      .info-grid div { line-height: 1.6; }
+      .info-grid strong { color: #00234a; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+      thead th {
+        background: #003570;
+        color: #fff;
+        padding: 10px 9px;
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      tbody tr:nth-child(even) { background: #f8fbff; }
+      tbody td { padding: 10px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+      .summary-wrap {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+        gap: 18px;
+        margin-top: 20px;
+      }
+      .notes-box {
+        font-size: 12px;
+        color: #475569;
+        line-height: 1.55;
+        background: #f8fbff;
+        border-left: 4px solid #004c97;
+        padding: 10px 13px;
+        border-radius: 0 10px 10px 0;
+      }
+      .total-card {
+        min-width: 235px;
+        background: #eef5fc;
+        border: 2px solid #004c97;
+        color: #000000;
+        border-radius: 12px;
+        padding: 14px 18px;
+      }
+      .total-card__row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: #334155;
+        margin-bottom: 7px;
+      }
+      .total-card__grand {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 15px;
+        font-weight: 900;
+        color: #000000;
+        border-top: 2px solid #cbd5e1;
+        padding-top: 8px;
+      }
+      .total-card__grand strong {
+        font-size: 24px;
+        font-weight: 900;
+        color: #000000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="brand-block">
+          <div class="brand-logo">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+              <path d="M16 4.5L26 10.2V21.8L16 27.5L6 21.8V10.2L16 4.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M6.4 10.5L16 16L25.6 10.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 16V27.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">${escapeHtml(DATA.brand.name)}</div>
+            <div class="brand-slogan">${escapeHtml(DATA.brand.slogan)}</div>
+            <div class="brand-meta">
+              ${escapeHtml(DATA.brand.subtitle)} · ${escapeHtml(DATA.brand.region)}
+            </div>
+            <div class="brand-socials">
+              <span class="bsocial bsocial--wa">${getWhatsAppIconSvg(15)} ${escapeHtml(DATA.brand.phoneDisplay)}</span>
+              <span class="bsocial bsocial--fb">${getFacebookIconSvg(14)} @global.per</span>
+              <span class="bsocial bsocial--tt">${getTikTokIconSvg(14)} @global.peru7</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ruc-box">
+          <div class="ruc-box__ruc">R.U.C. ${escapeHtml(DATA.brand.ruc)}</div>
+          <div class="ruc-box__title">COTIZACIÓN</div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div>
+          <strong>Cliente:</strong> ${escapeHtml(state.customerName || "Cliente General")}<br/>
+          <strong>Empresa / RUC:</strong> ${escapeHtml(state.customerRuc || "—")}
+        </div>
+        <div>
+          <strong>Fecha de emisión:</strong> ${escapeHtml(today)}<br/>
+          <strong>Validez:</strong> 7 días · <strong>Moneda:</strong> Soles (S/)
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:center;width:40px;">#</th>
+            <th>Producto / Presentación</th>
+            <th style="text-align:center;width:76px;">Unidad</th>
+            <th style="text-align:center;width:62px;">Cant.</th>
+            <th style="text-align:right;width:96px;">P. Unit.</th>
+            <th style="text-align:right;width:104px;">Importe</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+
+      <div class="summary-wrap">
+        <div class="notes-box">
+          <strong>Condiciones comerciales:</strong><br/>
+          • Precios expresados en Soles (S/).<br/>
+          • Entregas coordinadas en Trujillo y envíos a todo el Perú por agencia.<br/>
+          • Confirmación de pedido y stock por WhatsApp.
+        </div>
+
+        <div class="total-card">
+          <div class="total-card__row">
+            <span>Total de artículos:</span>
+            <strong>${t.totalUnits}</strong>
+          </div>
+          <div class="total-card__grand">
+            <span>TOTAL:</span>
+            <strong>${formatCurrency(t.grandTotal)}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>`;
+  }
+
+  function printProforma() {
+    saveCustomer();
+    const existingFrame = document.getElementById("globalPrintFrame");
+    if (existingFrame) existingFrame.remove();
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "globalPrintFrame";
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.style.visibility = "hidden";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(buildProformaDocumentHtml());
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 150);
+  }
+
+  function downloadProformaDoc() {
+    const html = buildProformaDocumentHtml();
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const fileName = "Cotizacion-GLOBAL.html";
+
+    if (navigator.canShare && typeof File !== "undefined") {
+      try {
+        const file = new File([blob], fileName, { type: "text/html" });
+        if (navigator.canShare({ files: [file] })) {
+          navigator
+            .share({
+              title: "Cotización — GLOBAL",
+              text: buildQuoteSummaryText(),
+              files: [file],
+            })
+            .catch(() => {});
+          return;
+        }
+      } catch (e) {
+        // Continúa con descarga directa
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Documento descargado listo para adjuntar en WhatsApp");
   }
 
   function renderCartSummary() {
@@ -424,7 +746,7 @@
         <div style="text-align:center;padding:56px 16px;">
           <h3 style="font-size:21px;color:#0f172a;">Tu cotizador está vacío</h3>
           <p style="font-size:16px;color:#64748b;margin:10px 0 24px;">
-            Agrega productos desde el catálogo y envía tu pedido directo a nuestro WhatsApp ${DATA.brand.phoneDisplay}.
+            Agrega productos desde el catálogo y envía tu pedido directo por WhatsApp.
           </p>
           <a href="catalogo.html" class="btn btn--primary">Ir al catálogo</a>
         </div>`;
@@ -442,7 +764,6 @@
             <div class="drawer-item__info">
               <div class="drawer-item__top">
                 <div>
-                  <div style="font-size:12px;font-weight:700;color:#64748b;">${escapeHtml(p.sku)}</div>
                   <a href="producto.html?id=${encodeURIComponent(p.id)}" class="drawer-item__name">${escapeHtml(p.name)}</a>
                 </div>
                 <button type="button" class="btn-remove" data-remove-item="${p.id}" aria-label="Quitar">✕</button>
@@ -463,36 +784,33 @@
       })
       .join("");
 
-    bodyEl.innerHTML = `
-      ${itemsHtml}
-      <div class="drawer-customer">
-        <small>Datos para tu proforma (opcional)</small>
-        <div class="drawer-customer__inputs">
-          <input type="text" id="drawerNameInput" placeholder="Tu nombre" value="${escapeHtml(state.customerName)}" />
-          <input type="text" id="drawerRucInput" placeholder="Empresa o RUC" value="${escapeHtml(state.customerRuc)}" />
-        </div>
-        <label class="igv-check">
-          <input type="checkbox" id="drawerIgvCheck" ${state.includeIgv ? "checked" : ""} />
-          Agregar cálculo de IGV (+18%)
-        </label>
-      </div>`;
+    bodyEl.innerHTML = itemsHtml;
 
     const waHref = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(buildQuoteSummaryText())}`;
     footEl.hidden = false;
     footEl.innerHTML = `
+      <div class="drawer-customer">
+        <small>Datos para la cotización (opcional)</small>
+        <div class="drawer-customer__inputs">
+          <input type="text" id="drawerNameInput" placeholder="Tu nombre" value="${escapeHtml(state.customerName)}" />
+          <input type="text" id="drawerRucInput" placeholder="Empresa o RUC" value="${escapeHtml(state.customerRuc)}" />
+        </div>
+      </div>
       <div class="totals-list">
-        ${state.includeIgv ? `<div class="totals-row"><span>Subtotal (${t.totalUnits} u.)</span><strong>${formatCurrency(t.subtotal)}</strong></div><div class="totals-row"><span>IGV (18%)</span><span>${formatCurrency(t.igvAmount)}</span></div>` : ""}
         <div class="totals-row totals-row--grand"><span>Total (${t.totalUnits} u.)</span><strong>${formatCurrency(t.grandTotal)}</strong></div>
       </div>
-      <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--full">
-        ${getWhatsAppIconSvg(22)}
-        Enviar al WhatsApp ${DATA.brand.phoneDisplay}
+      <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--full btn--sm">
+        ${getWhatsAppIconSvg(19)}
+        Enviar pedido por WhatsApp
       </a>
       <div class="drawer-secondary-actions">
-        <button type="button" id="copyQuoteBtn" class="btn btn--soft btn--sm">Copiar texto</button>
-        <button type="button" id="printQuoteBtn" class="btn btn--soft btn--sm">Imprimir proforma</button>
+        <button type="button" id="printQuoteBtn" class="btn btn--soft btn--sm">Imprimir / PDF</button>
+        <button type="button" id="downloadQuoteBtn" class="btn btn--soft btn--sm">Descargar doc.</button>
       </div>
-      <button type="button" id="clearQuoteBtn" class="btn-link-clear">Vaciar cotización</button>`;
+      <div class="drawer-bottom-links">
+        <button type="button" id="copyQuoteBtn" class="btn-link-clear" style="color:#004c97;">Copiar texto</button>
+        <button type="button" id="clearQuoteBtn" class="btn-link-clear">Vaciar cotización</button>
+      </div>`;
   }
 
   function addToQuote(productId, quantity) {
@@ -597,6 +915,10 @@
           printProforma();
           return;
         }
+        if (e.target.id === "downloadQuoteBtn") {
+          downloadProformaDoc();
+          return;
+        }
         if (e.target.id === "clearQuoteBtn") {
           state.quote = [];
           saveQuote();
@@ -607,15 +929,13 @@
       });
 
       drawerBackdrop.addEventListener("input", (e) => {
-        if (e.target.id === "drawerNameInput") state.customerName = e.target.value;
-        if (e.target.id === "drawerRucInput") state.customerRuc = e.target.value;
-      });
-
-      drawerBackdrop.addEventListener("change", (e) => {
-        if (e.target.id === "drawerIgvCheck") {
-          state.includeIgv = e.target.checked;
-          renderCartSummary();
-          renderDrawer();
+        if (e.target.id === "drawerNameInput") {
+          state.customerName = e.target.value;
+          saveCustomer();
+        }
+        if (e.target.id === "drawerRucInput") {
+          state.customerRuc = e.target.value;
+          saveCustomer();
         }
       });
     }

@@ -220,7 +220,7 @@
       const lineTotal = prod.price * qty;
 
       const waProductHref = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(
-        `Hola GLOBAL (Trujillo), me interesa: ${prod.name} (${prod.sku}) x ${qty} ${prod.unit} (${App.formatCurrency(lineTotal)}).`
+        `Hola GLOBAL (Trujillo), me interesa: ${prod.name} x ${qty} ${prod.unit} (${App.formatCurrency(lineTotal)}).`
       )}`;
 
       detailMount.innerHTML = `
@@ -229,21 +229,10 @@
             <div class="product-gallery-card">
               <img src="${prod.imageUrl}" alt="${App.escapeHtml(prod.name)}" />
             </div>
-            <div class="detail-info-box">
-              <div>
-                <small>Disponibilidad</small>
-                <strong style="color:#15803d;">Disponible ahora</strong>
-              </div>
-              <div>
-                <small>Entregas</small>
-                <strong>Trujillo y provincias</strong>
-              </div>
-            </div>
           </div>
 
           <div>
             <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-              <span class="promo-tag">${App.escapeHtml(prod.sku)}</span>
               <span class="sku-tag">${App.escapeHtml(prod.category)}</span>
               ${prod.badge ? `<span class="sku-tag" style="background:#dcfce7;color:#166534;">${App.escapeHtml(prod.badge)}</span>` : ""}
             </div>
@@ -293,13 +282,12 @@
 
               <a href="${waProductHref}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--full" style="margin-top:12px;">
                 ${App.getWhatsAppIconSvg(22)}
-                Pedir por WhatsApp (${DATA.brand.phoneDisplay})
+                Pedir por WhatsApp
               </a>
             </div>
 
             <table class="specs-table" aria-label="Especificaciones técnicas">
               <tbody>
-                <tr><th>Código / SKU</th><td>${App.escapeHtml(prod.sku)}</td></tr>
                 <tr><th>Categoría</th><td>${App.escapeHtml(prod.category)}</td></tr>
                 <tr><th>Tamaño / Presentación</th><td>${App.escapeHtml(prod.tamano)}</td></tr>
                 <tr><th>Peso</th><td>${App.escapeHtml(prod.peso)}</td></tr>
@@ -418,10 +406,10 @@
       ].filter(Boolean);
 
       document.getElementById("contactSuccessText").textContent =
-        `Gracias, ${name}. Tu mensaje está listo para enviarse directamente a nuestro WhatsApp ${DATA.brand.phoneDisplay}.`;
+        `Gracias, ${name}. Tu mensaje está listo para enviarse directamente a nuestro WhatsApp.`;
       const waLink = document.getElementById("contactWhatsappLink");
       waLink.href = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
-      waLink.innerHTML = `${App.getWhatsAppIconSvg(20)} Enviar al WhatsApp ${DATA.brand.phoneDisplay}`;
+      waLink.innerHTML = `${App.getWhatsAppIconSvg(20)} Enviar por WhatsApp`;
 
       contactForm.hidden = true;
       contactSuccess.hidden = false;

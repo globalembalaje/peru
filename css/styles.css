@@ -786,6 +786,12 @@ img {
   font-weight: 700;
 }
 
+.price-board__wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .price-table {
   width: 100%;
   border-collapse: collapse;
@@ -877,7 +883,7 @@ img {
   left: 10px;
   right: 10px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 6px;
   z-index: 2;
@@ -1564,6 +1570,37 @@ img {
   box-shadow: var(--shadow-sm);
 }
 
+.channel-card--featured {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 26px 24px;
+}
+
+.channel-card__icon {
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--white);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.channel-card__icon--wa {
+  background: #25d366;
+}
+
+.channel-card__icon--fb {
+  background: #1877f2;
+}
+
+.channel-card__icon--tt {
+  background: #0f172a;
+}
+
 .channel-card--wa {
   border-color: #86efac;
   background: #f0fdf4;
@@ -1815,7 +1852,7 @@ img {
   color: rgba(191, 219, 254, 0.78);
 }
 
-/* ================= DRAWER COTIZADOR ================= */
+/* ================= DRAWER COTIZADOR (COMPACTO Y SIEMPRE VISIBLE) ================= */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -1829,7 +1866,7 @@ img {
 .drawer-panel {
   background: var(--white);
   width: 100%;
-  max-width: 470px;
+  max-width: 440px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1839,31 +1876,31 @@ img {
 .drawer-head {
   background: linear-gradient(135deg, var(--brand-deeper), var(--brand-primary));
   color: var(--white);
-  padding: 22px 24px;
+  padding: 14px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .drawer-head h2 {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .drawer-head p {
-  font-size: 14.5px;
+  font-size: 13px;
   color: #bae6fd;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .icon-close {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   border: none;
   background: rgba(255, 255, 255, 0.16);
   color: var(--white);
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -1874,28 +1911,28 @@ img {
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 24px;
+  padding: 12px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
 .drawer-item {
   border: 1.5px solid var(--border);
-  border-radius: 16px;
-  padding: 14px;
+  border-radius: 12px;
+  padding: 9px 10px;
   display: flex;
-  gap: 14px;
+  gap: 10px;
   align-items: center;
 }
 
 .drawer-item__img {
-  width: 68px;
-  height: 68px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
   background: #f8fafc;
   border: 1px solid #edf2f7;
-  padding: 6px;
+  padding: 4px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1916,21 +1953,33 @@ img {
 .drawer-item__top {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   align-items: flex-start;
 }
 
 .drawer-item__name {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-950);
+  line-height: 1.25;
 }
 
 .drawer-item__bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 6px;
+}
+
+.drawer-item .stepper {
+  padding: 2px;
+  border-radius: 9px;
+}
+
+.drawer-item .stepper button {
+  width: 26px;
+  height: 26px;
+  font-size: 16px;
 }
 
 .btn-remove {
@@ -1938,8 +1987,8 @@ img {
   background: transparent;
   color: var(--ink-500);
   cursor: pointer;
-  font-size: 17px;
-  padding: 4px;
+  font-size: 14px;
+  padding: 2px 4px;
 }
 
 .btn-remove:hover {
@@ -1947,54 +1996,56 @@ img {
 }
 
 .drawer-customer {
-  padding-top: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .drawer-customer small {
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--ink-500);
+  color: var(--brand-primary);
+  letter-spacing: 0.04em;
 }
 
 .drawer-customer__inputs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .drawer-customer input[type="text"] {
-  padding: 11px 12px;
-  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
   border: 1.5px solid var(--border);
-  font-size: 15px;
+  background: var(--white);
+  font-size: 13.5px;
 }
 
-.igv-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14.5px;
-  color: var(--ink-700);
-  cursor: pointer;
+.drawer-customer input[type="text"]:focus {
+  outline: none;
+  border-color: var(--brand-primary);
 }
 
 .drawer-footer {
   background: var(--brand-bg);
   border-top: 2px solid var(--border);
-  padding: 20px 24px;
+  padding: 12px 18px 14px;
 }
 
 .totals-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 15.5px;
+  gap: 4px;
+  font-size: 14px;
   color: var(--ink-600);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .totals-row {
@@ -2003,35 +2054,39 @@ img {
 }
 
 .totals-row--grand {
-  padding-top: 10px;
-  margin-top: 4px;
-  border-top: 2px solid var(--border);
   align-items: baseline;
   color: var(--ink-950);
   font-weight: 800;
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .totals-row--grand strong {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 26px;
+  font-size: 22px;
   color: var(--brand-deeper);
 }
 
 .drawer-secondary-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.drawer-bottom-links {
+  display: flex;
+  justify-content: space-between;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .btn-link-clear {
-  width: 100%;
-  margin-top: 10px;
+  width: auto;
+  margin-top: 2px;
   border: none;
   background: transparent;
   color: var(--ink-500);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2142,5 +2197,41 @@ img {
   .cat-showcase-card__img {
     width: 100%;
     height: 150px;
+  }
+
+  /* Ajuste exacto de las tablas de precios en celular */
+  .container {
+    padding: 0 16px;
+  }
+
+  .price-board__head {
+    padding: 15px 16px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .price-board__head h3 {
+    font-size: 19px;
+  }
+
+  .price-table th,
+  .price-table td {
+    padding: 10px 8px;
+    font-size: 13.5px;
+  }
+
+  .price-table th {
+    font-size: 11.5px;
+  }
+
+  .price-table td strong {
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  .price-table .btn--sm {
+    padding: 7px 10px;
+    font-size: 12.5px;
+    border-radius: 9px;
   }
 }
